@@ -153,6 +153,7 @@ const checklist = [
                             <Link :href="route('seller.products.create')" class="rounded-xl bg-[#FFF9EC] px-4 py-3 ring-1 ring-[#EFE4C8] hover:bg-[#F3EBD8]">+ Add a product</Link>
                             <Link :href="route('seller.products.index')" class="rounded-xl bg-[#FFF9EC] px-4 py-3 ring-1 ring-[#EFE4C8] hover:bg-[#F3EBD8]">Manage products</Link>
                             <Link :href="route('seller.orders.index')" class="rounded-xl bg-[#FFF9EC] px-4 py-3 ring-1 ring-[#EFE4C8] hover:bg-[#F3EBD8]">View orders</Link>
+                            <Link :href="route('seller.brand.edit')" class="rounded-xl bg-[#FFF9EC] px-4 py-3 ring-1 ring-[#EFE4C8] hover:bg-[#F3EBD8]">Edit brand profile and logo</Link>
                         </div>
                     </section>
                 </div>

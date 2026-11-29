@@ -2,6 +2,7 @@
 import SellerLayout from '@/Layouts/SellerLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 defineProps({ districts: Array });
 
@@ -12,9 +13,17 @@ const form = useForm({
     address: '',
     contact_phone: '',
     website: '',
+    logo: null,
 });
 
-const submit = () => form.post(route('seller.store'));
+const logoPreview = ref(null);
+const pickLogo = (e) => {
+    const file = e.target.files[0] ?? null;
+    form.logo = file;
+    logoPreview.value = file ? URL.createObjectURL(file) : null;
+};
+
+const submit = () => form.post(route('seller.brand.store'), { forceFormData: true });
 
 const heroStyle = {
     backgroundImage: "url('/images/market/hero.jpg'), url('/images/categories/cinnamon-sticks.jpg')",
@@ -118,6 +127,25 @@ const field = 'mt-1 block w-full rounded-xl border border-[#E8DFC9] bg-white px-
                             <InputError class="mt-2" :message="form.errors.website" />
                         </div>
                     </div>
+                </section>
+
+                <section>
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-8 w-8 place-items-center rounded-full bg-[#0B3B2C] text-sm font-bold text-[#E3B04B]">4</span>
+                        <h2 class="text-lg font-bold">Your logo <span class="text-sm font-normal text-[#14241B]/50">(optional)</span></h2>
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center gap-5">
+                        <span class="grid h-24 w-24 place-items-center overflow-hidden rounded-2xl bg-[#F3EBD8] text-3xl font-extrabold text-[#6B4E16] ring-1 ring-black/5">
+                            <img v-if="logoPreview" :src="logoPreview" alt="" class="h-full w-full object-cover" />
+                            <template v-else>{{ (form.name || '?').charAt(0).toUpperCase() }}</template>
+                        </span>
+                        <div class="space-y-2">
+                            <input type="file" accept="image/png,image/jpeg,image/webp" @change="pickLogo"
+                                class="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-[#0B3B2C] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white" />
+                            <p class="text-xs text-[#14241B]/60">JPG, PNG or WebP, up to 2 MB. You can change it later in your brand profile.</p>
+                        </div>
+                    </div>
+                    <InputError class="mt-2" :message="form.errors.logo" />
                 </section>
 
                 <div class="flex flex-wrap items-center gap-4">

@@ -112,6 +112,8 @@ Route::middleware('auth')->group(function () {
 // Selling: orders for my brand
 Route::middleware(['auth', EnsureUserHasBrand::class])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/orders', [SellerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/brand', [\App\Http\Controllers\SellerBrandController::class, 'edit'])->name('brand.edit');
+    Route::put('/brand', [\App\Http\Controllers\SellerBrandController::class, 'update'])->name('brand.update');
     Route::post('/logo', [\App\Http\Controllers\BrandLogoController::class, 'store'])->name('logo.store');
     Route::delete('/logo', [\App\Http\Controllers\BrandLogoController::class, 'destroy'])->name('logo.destroy');
     Route::get('/stats', function () {
@@ -150,5 +152,7 @@ Route::middleware('guest')->get('/start/{path}', function (string $path) {
 
     return redirect()->route('register');
 })->where('path', 'buyer|seller')->name('start');
+
+Route::middleware('auth')->post('/sell/brand', [\App\Http\Controllers\SellerBrandController::class, 'store'])->name('seller.brand.store');
 
 require __DIR__.'/auth.php';
