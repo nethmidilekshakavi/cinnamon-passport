@@ -105,6 +105,8 @@ class MarketController extends Controller
 
     public function brand(Brand $brand): Response
     {
+        abort_unless($brand->status === 'approved', 404);
+
         $products = $brand->products()
             ->published()
             ->with([self::BRAND_COLUMNS, 'category:id,name,slug'])

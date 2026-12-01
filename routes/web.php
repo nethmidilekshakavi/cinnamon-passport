@@ -34,9 +34,13 @@ Route::get('/verify/{code}', [VerifyController::class, 'show'])->name('verify.sh
 
 // After login, each role goes to its own home page.
 Route::get('/dashboard', function (Request $request) {
+    if ($request->user()->is_admin) {
+        return redirect()->route('admin.brands.index');
+    }
+
     return match ($request->user()->role) {
         'collector' => redirect()->route('collector.home'),
-        'buyer' => (auth()->user()->brand ? redirect()->route('seller.dashboard') : redirect()->route('market.index')),
+        'buyer' => ((auth()->user()->brand || auth()->user()->account_type === 'seller') ? redirect()->route('seller.dashboard') : redirect()->route('market.index')),
         default => redirect()->route('batches.index'),
     };
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -156,3 +160,24 @@ Route::middleware('guest')->get('/start/{path}', function (string $path) {
 Route::middleware('auth')->post('/sell/brand', [\App\Http\Controllers\SellerBrandController::class, 'store'])->name('seller.brand.store');
 
 require __DIR__.'/auth.php';
+
+// Owner / admin: approve or decline new brands
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/brands', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'index'])->name('brands.index');
+    Route::get('/brands/{brand}', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'show'])->name('brands.show');
+    Route::post('/brands/{brand}/approve', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'approve'])->name('brands.approve');
+    Route::post('/brands/{brand}/decline', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'decline'])->name('brands.decline');
+});
+
+// Approved seller: printable welcome card
+Route::middleware(['auth', EnsureUserHasBrand::class])->get('/seller/welcome-card', [\App\Http\Controllers\SellerCardController::class, 'show'])->name('seller.card');
+
+
+Route::post('/payhere/notify', [\App\Http\Controllers\PayHereController::class, 'notify'])->name('payhere.notify');
+Route::middleware('auth')->group(function () {
+    Route::get('/payhere/pay/{order}', [\App\Http\Controllers\PayHereController::class, 'pay'])->name('payhere.pay');
+    Route::get('/payhere/return/{order}', [\App\Http\Controllers\PayHereController::class, 'returned'])->name('payhere.return');
+    Route::get('/payhere/cancel/{order}', [\App\Http\Controllers\PayHereController::class, 'cancelled'])->name('payhere.cancel');
+});
+
+Route::get('/about', fn () => \Inertia\Inertia::render('About'))->name('about');

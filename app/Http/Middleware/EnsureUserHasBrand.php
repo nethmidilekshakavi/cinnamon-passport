@@ -14,6 +14,10 @@ class EnsureUserHasBrand
             return redirect()->route('seller.create');
         }
 
+        if ($request->user()->brand->status !== 'approved' && ! $request->routeIs('seller.brand.*')) {
+            return redirect()->route('seller.dashboard');
+        }
+
         return $next($request);
     }
 }
