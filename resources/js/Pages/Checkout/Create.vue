@@ -1,4 +1,5 @@
 <script setup>
+import { money } from '@/utils/money';
 import MarketLayout from '@/Layouts/MarketLayout.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -113,10 +114,10 @@ const field = 'mt-1 block w-full rounded-lg border border-[#E8DFC9] bg-white px-
                         </div>
                     </div>
                     <dl class="mt-4 space-y-2 text-sm">
-                        <div class="flex justify-between"><dt>Price</dt><dd>${{ product.price }}</dd></div>
+                        <div class="flex justify-between"><dt>Price</dt><dd>{{ money(product.price) }}</dd></div>
                         <div class="flex justify-between"><dt>Quantity</dt><dd>{{ form.quantity }}</dd></div>
                         <div class="flex justify-between border-t border-[#F0E8D5] pt-2 text-base font-bold">
-                            <dt>Total (USD)</dt><dd>${{ total }}</dd>
+                            <dt>Total</dt><dd>{{ money(total) }}</dd>
                         </div>
                     </dl>
                 </aside>

@@ -1,3 +1,4 @@
+import './i18n/translator';
 import '../css/app.css';
 
 import { createInertiaApp } from '@inertiajs/vue3';

@@ -1,4 +1,5 @@
 <script setup>
+import { money } from '@/utils/money';
 import CategoryArt from '@/Components/Market/CategoryArt.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -58,7 +59,7 @@ const quality = {
             </div>
 
             <div class="mt-auto flex items-end justify-between pt-4">
-                <p class="text-xl font-extrabold text-[#0B3B2C]">${{ Number(p.price).toFixed(2) }}</p>
+                <p class="text-xl font-extrabold text-[#0B3B2C]">{{ money(Number(p.price).toFixed(2)) }}</p>
                 <p class="text-xs text-[#14241B]/50">{{ p.net_quantity }} {{ p.unit }}</p>
             </div>
         </div>

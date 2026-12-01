@@ -1,4 +1,5 @@
 <script setup>
+import { money } from '@/utils/money';
 import SellerLayout from '@/Layouts/SellerLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
@@ -66,7 +67,7 @@ const remove = (product) => {
                                     <span class="rounded-full px-2 py-0.5 text-xs font-medium capitalize"
                                         :class="badge[p.quality_level]">{{ p.quality_level }}</span>
                                 </td>
-                                <td class="px-4 py-3">${{ p.price }}</td>
+                                <td class="px-4 py-3">{{ money(p.price) }}</td>
                                 <td class="px-4 py-3">{{ p.stock }}</td>
                                 <td class="px-4 py-3">{{ p.is_published ? 'Published' : 'Hidden' }}</td>
                                 <td class="space-x-3 px-4 py-3 text-right">
