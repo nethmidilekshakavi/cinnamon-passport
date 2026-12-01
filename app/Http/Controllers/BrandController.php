@@ -19,6 +19,7 @@ class BrandController extends Controller
 
         return Inertia::render('Seller/CreateBrand', [
             'districts' => Brand::DISTRICTS,
+            'options' => \App\Support\BrandOptions::all(),
         ]);
     }
 
@@ -50,6 +51,12 @@ class BrandController extends Controller
 
         if (! $brand) {
             return redirect()->route('seller.create');
+        }
+
+        if ($brand->status !== 'approved') {
+            return Inertia::render('Seller/Pending', [
+                'brand' => $brand->only(['id', 'name', 'logo_path', 'status', 'decline_reason']),
+            ]);
         }
 
         $brand->loadCount('products');
