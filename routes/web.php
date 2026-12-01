@@ -167,10 +167,14 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->pref
     Route::get('/brands/{brand}', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'show'])->name('brands.show');
     Route::post('/brands/{brand}/approve', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'approve'])->name('brands.approve');
     Route::post('/brands/{brand}/decline', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'decline'])->name('brands.decline');
+    Route::post('/brands/{brand}/message', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'message'])->name('brands.message');
 });
 
 // Approved seller: printable welcome card
 Route::middleware(['auth', EnsureUserHasBrand::class])->get('/seller/welcome-card', [\App\Http\Controllers\SellerCardController::class, 'show'])->name('seller.card');
+
+// Seller reply to the Cinnamon Trust team about the application
+Route::middleware('auth')->post('/seller/brand/message', [\App\Http\Controllers\SellerMessageController::class, 'store'])->name('seller.brand.message');
 
 
 Route::post('/payhere/notify', [\App\Http\Controllers\PayHereController::class, 'notify'])->name('payhere.notify');
@@ -181,3 +185,36 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/about', fn () => \Inertia\Inertia::render('About'))->name('about');
+
+Route::get('/payhere-test', function () {
+    $id     = trim((string) config('services.payhere.merchant_id'));
+    $secret = trim((string) config('services.payhere.secret'));
+    $order  = 'TEST' . time();
+    $amount = '100.00';
+    $cur    = 'LKR';
+    $hash   = strtoupper(md5($id . $order . $amount . $cur . strtoupper(md5($secret))));
+    $url    = url('/');
+
+    return response(<<<HTML
+    <p>merchant_id: {$id} | secret length: " . strlen($secret) . "</p>
+    <form method="post" action="https://sandbox.payhere.lk/pay/checkout">
+      <input type="hidden" name="merchant_id" value="{$id}">
+      <input type="hidden" name="return_url" value="{$url}">
+      <input type="hidden" name="cancel_url" value="{$url}">
+      <input type="hidden" name="notify_url" value="{$url}/payhere/notify">
+      <input type="hidden" name="order_id" value="{$order}">
+      <input type="hidden" name="items" value="Test item">
+      <input type="hidden" name="currency" value="{$cur}">
+      <input type="hidden" name="amount" value="{$amount}">
+      <input type="hidden" name="first_name" value="Test">
+      <input type="hidden" name="last_name" value="User">
+      <input type="hidden" name="email" value="test@example.com">
+      <input type="hidden" name="phone" value="0771234567">
+      <input type="hidden" name="address" value="No 1, Test Road">
+      <input type="hidden" name="city" value="Colombo">
+      <input type="hidden" name="country" value="Sri Lanka">
+      <input type="hidden" name="hash" value="{$hash}">
+      <button type="submit">Pay test</button>
+    </form>
+    HTML);
+});

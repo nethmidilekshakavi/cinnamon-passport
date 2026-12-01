@@ -56,6 +56,7 @@ class BrandController extends Controller
         if ($brand->status !== 'approved') {
             return Inertia::render('Seller/Pending', [
                 'brand' => $brand->only(['id', 'name', 'logo_path', 'status', 'decline_reason']),
+                'messages' => $brand->messages()->get(['id', 'from_admin', 'body', 'created_at']),
             ]);
         }
 

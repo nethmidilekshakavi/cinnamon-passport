@@ -55,6 +55,11 @@ class Brand extends Model
         });
     }
 
+    public function messages(): HasMany
+    {
+        return $this->hasMany(BrandMessage::class)->orderBy('id');
+    }
+
     public function isApproved(): bool
     {
         return ($this->status ?? 'approved') === 'approved';

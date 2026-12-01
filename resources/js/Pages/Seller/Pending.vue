@@ -1,8 +1,12 @@
 <script setup>
 import SellerLayout from '@/Layouts/SellerLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
-defineProps({ brand: Object });
+defineProps({ brand: Object, messages: { type: Array, default: () => [] } });
+
+const reply = useForm({ body: '' });
+const send = () => reply.post(route('seller.brand.message'), { preserveScroll: true, onSuccess: () => reply.reset() });
+const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 </script>
 
 <template>
@@ -34,6 +38,27 @@ defineProps({ brand: Object });
                         <Link :href="route('seller.brand.edit')" class="text-sm font-semibold text-[#14503A] underline">Change my details</Link>
                     </div>
                 </template>
+            </div>
+
+            <div class="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+                <h2 class="text-lg font-extrabold">Messages from Cinnamon Trust</h2>
+                <ul v-if="messages.length" class="mt-4 space-y-3">
+                    <li v-for="m in messages" :key="m.id" class="flex" :class="m.from_admin ? 'justify-start' : 'justify-end'">
+                        <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm" :class="m.from_admin ? 'bg-[#F4EBD3]' : 'bg-[#14503A] text-white'">
+                            <p class="whitespace-pre-line">{{ m.body }}</p>
+                            <p class="mt-1 text-[11px] opacity-60">{{ m.from_admin ? 'Cinnamon Trust' : 'You' }} &middot; {{ when(m.created_at) }}</p>
+                        </div>
+                    </li>
+                </ul>
+                <p v-else class="mt-3 text-sm text-[#14241B]/55">No messages yet. If we need more details, you will see our message here and get an email.</p>
+
+                <form @submit.prevent="send" class="mt-4">
+                    <textarea v-model="reply.body" rows="3" placeholder="Write a message to the Cinnamon Trust team..."
+                        class="block w-full rounded-xl border border-[#E8DFC9] px-4 py-3 text-sm focus:border-[#14503A] focus:ring-[#14503A]"></textarea>
+                    <p v-if="reply.errors.body" class="mt-1 text-sm text-red-600">{{ reply.errors.body }}</p>
+                    <button type="submit" :disabled="reply.processing || reply.body.trim().length < 2"
+                        class="mt-3 rounded-full bg-[#14503A] px-7 py-3 text-sm font-bold text-white disabled:opacity-40">Send message</button>
+                </form>
             </div>
         </div>
     </SellerLayout>

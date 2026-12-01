@@ -1,11 +1,14 @@
 <script setup>
 import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 const props = defineProps({ brand: Object });
 
 const b = props.brand;
+const msg = useForm({ body: '' });
+const sendMsg = () => msg.post(route('admin.brands.message', b.id), { preserveScroll: true, onSuccess: () => msg.reset() });
+const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 const showDecline = ref(false);
 const reason = ref('');
 const busy = ref(false);
@@ -96,6 +99,29 @@ const rows = [
                     class="mt-3 rounded-full bg-red-600 px-7 py-3 text-sm font-bold text-white disabled:opacity-40">Send decline email</button>
             </div>
         </div>
+
+        <section class="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
+            <h2 class="text-lg font-extrabold">Messages with the seller</h2>
+            <p class="text-sm text-[#14241B]/55">Ask for more details. The seller gets an email and can reply here.</p>
+
+            <ul v-if="b.messages?.length" class="mt-4 space-y-3">
+                <li v-for="m in b.messages" :key="m.id" class="flex" :class="m.from_admin ? 'justify-end' : 'justify-start'">
+                    <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm" :class="m.from_admin ? 'bg-[#14503A] text-white' : 'bg-[#F4EBD3]'">
+                        <p class="whitespace-pre-line">{{ m.body }}</p>
+                        <p class="mt-1 text-[11px] opacity-60">{{ m.from_admin ? 'You (admin)' : 'Seller' }} &middot; {{ when(m.created_at) }}</p>
+                    </div>
+                </li>
+            </ul>
+            <p v-else class="mt-4 text-sm text-[#14241B]/55">No messages yet.</p>
+
+            <form @submit.prevent="sendMsg" class="mt-4">
+                <textarea v-model="msg.body" rows="3" placeholder="For example: Please upload your business registration certificate."
+                    class="block w-full rounded-xl border border-[#E8DFC9] px-4 py-3 text-sm focus:border-[#14503A] focus:ring-[#14503A]"></textarea>
+                <p v-if="msg.errors.body" class="mt-1 text-sm text-red-600">{{ msg.errors.body }}</p>
+                <button type="submit" :disabled="msg.processing || msg.body.trim().length < 2"
+                    class="mt-3 rounded-full bg-[#14503A] px-7 py-3 text-sm font-bold text-white disabled:opacity-40">Send message</button>
+            </form>
+        </section>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-2">
             <section v-for="[title, items] in rows" :key="title" class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
