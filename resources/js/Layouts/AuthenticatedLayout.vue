@@ -15,6 +15,14 @@ const menuOpen = ref(false);
 
 const links = computed(() => {
     void page.url; // recompute on every navigation
+    if (page.props.isSeller) {
+        return [
+            { label: 'Seller area', href: route('seller.dashboard'), active: route().current('seller.dashboard') },
+            { label: 'Products', href: route('seller.products.index'), active: route().current('seller.products.*') },
+            { label: 'Orders', href: route('seller.orders.index'), active: route().current('seller.orders.*') },
+            { label: 'Brand profile', href: route('seller.brand.edit'), active: route().current('seller.brand.*') },
+        ];
+    }
     if (user.value.role === 'collector') {
         return [{ label: t('nav.collectorArea'), href: route('collector.home'), active: route().current('collector.home') }];
     }

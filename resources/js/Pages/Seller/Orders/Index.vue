@@ -1,4 +1,5 @@
 <script setup>
+import { money } from '@/utils/money';
 import MarketLayout from '@/Layouts/MarketLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -43,7 +44,7 @@ const ship = (order) => router.post(route('seller.orders.ship', order.id), {}, {
                     </div>
 
                     <p class="mt-2">{{ o.product_name }} <span class="text-sm text-[#14241B]/60">({{ o.product_size }}) × {{ o.quantity }}</span></p>
-                    <p class="text-sm text-[#14241B]/60">Total ${{ o.total }} · simulated payment</p>
+                    <p class="text-sm text-[#14241B]/60">Total {{ money(o.total) }} · simulated payment</p>
 
                     <div class="mt-3 rounded-xl bg-[#FFF9EC] p-3 text-sm">
                         <p class="font-semibold">Ship to</p>

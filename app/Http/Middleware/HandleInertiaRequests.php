@@ -32,7 +32,11 @@ class HandleInertiaRequests extends Middleware
         {
             return [
                 ...parent::share($request),
-                'auth' => [
+                'isSeller' => (bool) ($request->user() && ($request->user()->account_type === 'seller' || $request->user()->brand()->exists())),
+            'loginAs' => $request->session()->get('login_as'),
+            'isAdmin' => (bool) $request->user()?->is_admin,
+            'lkrRate' => (float) config('services.payhere.lkr_rate', 300),
+            'auth' => [
                     'user' => $request->user(),
                 ],
                 'study' => fn () => app(StudyRecorder::class)->banner($request->user()),

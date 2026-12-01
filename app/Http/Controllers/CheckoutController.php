@@ -35,7 +35,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, Product $product): RedirectResponse
+    public function store(Request $request, Product $product): \Symfony\Component\HttpFoundation\Response
     {
         abort_unless($product->is_published, 404);
 
@@ -48,6 +48,10 @@ class CheckoutController extends Controller
             'shipping_country' => ['required', 'string', 'max:100'],
             'accept_prototype' => ['accepted'],
         ]);
+
+        if (config('services.payhere.merchant_id')) {
+            return app(PayHereController::class)->start($request, $product, $data);
+        }
 
         $order = DB::transaction(function () use ($request, $product, $data) {
             $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();

@@ -34,9 +34,13 @@ Route::get('/verify/{code}', [VerifyController::class, 'show'])->name('verify.sh
 
 // After login, each role goes to its own home page.
 Route::get('/dashboard', function (Request $request) {
+    if ($request->user()->is_admin) {
+        return redirect()->route('admin.brands.index');
+    }
+
     return match ($request->user()->role) {
         'collector' => redirect()->route('collector.home'),
-        'buyer' => (auth()->user()->brand ? redirect()->route('seller.dashboard') : redirect()->route('market.index')),
+        'buyer' => ((auth()->user()->brand || auth()->user()->account_type === 'seller') ? redirect()->route('seller.dashboard') : redirect()->route('market.index')),
         default => redirect()->route('batches.index'),
     };
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -112,6 +116,33 @@ Route::middleware('auth')->group(function () {
 // Selling: orders for my brand
 Route::middleware(['auth', EnsureUserHasBrand::class])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/orders', [SellerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/brand', [\App\Http\Controllers\SellerBrandController::class, 'edit'])->name('brand.edit');
+    Route::put('/brand', [\App\Http\Controllers\SellerBrandController::class, 'update'])->name('brand.update');
+    Route::post('/logo', [\App\Http\Controllers\BrandLogoController::class, 'store'])->name('logo.store');
+    Route::delete('/logo', [\App\Http\Controllers\BrandLogoController::class, 'destroy'])->name('logo.destroy');
+    Route::get('/stats', function () {
+        $brandId = auth()->user()->brand->id;
+        $orders = fn () => \App\Models\Order::where('brand_id', $brandId);
+        $reviews = fn () => \App\Models\Review::where('brand_id', $brandId);
+
+        return response()->json([
+            'orders' => [
+                'total' => $orders()->count(),
+                'to_ship' => $orders()->where('status', 'placed')->count(),
+                'shipped' => $orders()->where('status', 'shipped')->count(),
+                'delivered' => $orders()->where('status', 'delivered')->count(),
+            ],
+            'revenue' => (float) $orders()->where('status', 'delivered')->sum('total'),
+            'rating' => [
+                'average' => round((float) $reviews()->avg('rating'), 1),
+                'count' => $reviews()->count(),
+            ],
+            'low_stock' => \App\Models\Product::where('brand_id', $brandId)->where('stock', '<=', 5)
+                ->orderBy('stock')->take(5)->get(['id', 'name', 'stock']),
+            'recent' => $orders()->latest('id')->take(5)
+                ->get(['id', 'order_number', 'product_name', 'quantity', 'total', 'status', 'placed_at']),
+        ]);
+    })->name('stats');
     Route::post('/orders/{order}/ship', [SellerOrderController::class, 'ship'])->name('orders.ship');
 });
 Route::middleware('auth')->get('/me/role', function () {
@@ -126,4 +157,27 @@ Route::middleware('guest')->get('/start/{path}', function (string $path) {
     return redirect()->route('register');
 })->where('path', 'buyer|seller')->name('start');
 
+Route::middleware('auth')->post('/sell/brand', [\App\Http\Controllers\SellerBrandController::class, 'store'])->name('seller.brand.store');
+
 require __DIR__.'/auth.php';
+
+// Owner / admin: approve or decline new brands
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/brands', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'index'])->name('brands.index');
+    Route::get('/brands/{brand}', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'show'])->name('brands.show');
+    Route::post('/brands/{brand}/approve', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'approve'])->name('brands.approve');
+    Route::post('/brands/{brand}/decline', [\App\Http\Controllers\Admin\BrandApprovalController::class, 'decline'])->name('brands.decline');
+});
+
+// Approved seller: printable welcome card
+Route::middleware(['auth', EnsureUserHasBrand::class])->get('/seller/welcome-card', [\App\Http\Controllers\SellerCardController::class, 'show'])->name('seller.card');
+
+
+Route::post('/payhere/notify', [\App\Http\Controllers\PayHereController::class, 'notify'])->name('payhere.notify');
+Route::middleware('auth')->group(function () {
+    Route::get('/payhere/pay/{order}', [\App\Http\Controllers\PayHereController::class, 'pay'])->name('payhere.pay');
+    Route::get('/payhere/return/{order}', [\App\Http\Controllers\PayHereController::class, 'returned'])->name('payhere.return');
+    Route::get('/payhere/cancel/{order}', [\App\Http\Controllers\PayHereController::class, 'cancelled'])->name('payhere.cancel');
+});
+
+Route::get('/about', fn () => \Inertia\Inertia::render('About'))->name('about');

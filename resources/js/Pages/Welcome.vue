@@ -1,5 +1,6 @@
 <script setup>
 import ThemeToggle from '@/Components/ThemeToggle.vue';
+import SiteFooter from '@/Components/SiteFooter.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
@@ -64,7 +65,7 @@ const points = [
             </div>
             <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black/75"></div>
 
-            <header class="absolute inset-x-0 top-0 z-10">
+            <header class="absolute inset-x-0 top-0 z-30">
                 <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4">
                     <div class="flex items-center gap-3">
                         <span class="grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-white ring-2 ring-[#E3B04B]/70">
@@ -73,14 +74,14 @@ const points = [
                         <span class="font-bold">Cinnamon Trust</span>
                     </div>
                     <div class="flex items-center gap-3 text-sm font-medium">
-                        <ThemeToggle />
+                        <!-- no theme toggle on welcome page -->
                         <Link :href="route('login')" class="rounded-full border border-white/50 px-4 py-1.5 hover:bg-white/15">Log in</Link>
                     </div>
                 </div>
             </header>
 
-            <div class="absolute inset-0 z-10 grid place-items-center px-4 text-center">
-                <div class="max-w-3xl">
+            <div class="pointer-events-none absolute inset-0 z-10 grid place-items-center px-4 text-center">
+                <div class="pointer-events-auto max-w-3xl">
                     <p class="text-lg sm:text-2xl" style="text-shadow: 0 2px 12px rgba(0,0,0,0.6);">Welcome to</p>
                     <h1 class="mt-1 font-extrabold leading-none text-[#E3B04B]" style="font-size: clamp(2.6rem, 9vw, 6rem); text-shadow: 0 4px 24px rgba(0,0,0,0.6);">Cinnamon Trust</h1>
                     <p class="mx-auto mt-5 max-w-xl text-base text-white/90 sm:text-lg" style="text-shadow: 0 2px 12px rgba(0,0,0,0.6);">
@@ -132,9 +133,9 @@ const points = [
                             <li>&#10003; Compare grade, ingredients and expiry dates</li>
                             <li>&#10003; Order online and rate the seller</li>
                         </ul>
-                        <Link :href="route('start', 'buyer')"
+                        <Link :href="route('market.index')"
                             class="mt-6 inline-block w-full rounded-full bg-[#0B3B2C] px-6 py-3 text-center font-semibold text-white hover:bg-[#14503A] sm:w-auto">
-                            Create a buyer account
+                            Browse products
                         </Link>
                     </div>
 
@@ -148,20 +149,21 @@ const points = [
                         </ul>
                         <Link :href="route('start', 'seller')"
                             class="mt-6 inline-block w-full rounded-full bg-[#0B3B2C] px-6 py-3 text-center font-semibold text-white hover:bg-[#14503A] sm:w-auto">
-                            Create a seller account
+                            Start selling
                         </Link>
                     </div>
                 </div>
 
                 <p class="mt-8 text-center text-white/80">
                     Already have an account?
-                    <Link :href="route('login')" class="font-semibold text-[#E3B04B] underline">Log in</Link>
+                    <Link :href="route('login')" class="mt-4 inline-block rounded-full bg-[#E3B04B] px-8 py-2 font-semibold text-[#14241B] hover:bg-[#f0c260]">Log in</Link>
                     and we will take you to your pages.
                 </p>
             </div>
         </section>
 
-        <footer class="bg-[#082A20] py-5 text-center text-xs text-white/60">
+        <SiteFooter />
+        <footer v-if="false">
             Cinnamon Trust is a student prototype. Sellers and products shown are sample data.
         </footer>
     </div>

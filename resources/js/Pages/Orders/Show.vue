@@ -1,4 +1,5 @@
 <script setup>
+import { money } from '@/utils/money';
 import MarketLayout from '@/Layouts/MarketLayout.vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -84,10 +85,10 @@ const reviewError = computed(() => usePage().props.errors?.review ?? null);
                             <Link v-if="order.brand" :href="route('market.brand', order.brand.slug)" class="underline">{{ order.brand.name }}</Link>
                         </p>
                     </div>
-                    <p class="text-right text-sm">${{ order.unit_price }} × {{ order.quantity }}</p>
+                    <p class="text-right text-sm">{{ money(order.unit_price) }} × {{ order.quantity }}</p>
                 </div>
                 <p class="mt-4 flex justify-between border-t border-[#F0E8D5] pt-3 text-lg font-bold">
-                    <span>Total (USD)</span><span>${{ order.total }}</span>
+                    <span>Total</span><span>{{ money(order.total) }}</span>
                 </p>
                 <p class="mt-1 text-xs text-[#14241B]/60">Payment: simulated (no real charge)</p>
             </section>

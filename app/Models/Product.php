@@ -56,7 +56,8 @@ class Product extends Model
 
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('is_published', true);
+        return $query->where('is_published', true)
+            ->whereHas('brand', fn ($b) => $b->where('status', 'approved'));
     }
 
     public function isExpired(): bool

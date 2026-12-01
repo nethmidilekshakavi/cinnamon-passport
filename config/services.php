@@ -2,6 +2,15 @@
 
 return [
 
+    'payhere' => [
+        'merchant_id' => env('PAYHERE_MERCHANT_ID'),
+        'secret' => env('PAYHERE_SECRET'),
+        'sandbox' => env('PAYHERE_SANDBOX', true),
+        'trust_return' => env('PAYHERE_TRUST_RETURN', false),
+        'lkr_rate' => env('PAYHERE_LKR_RATE', 300),
+    ],
+
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

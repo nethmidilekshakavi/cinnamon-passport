@@ -1,9 +1,11 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import SiteFooter from '@/Components/SiteFooter.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 
 const user = computed(() => usePage().props.auth?.user ?? null);
+const isSeller = computed(() => !!usePage().props.isSeller);
 </script>
 
 <template>
@@ -23,8 +25,10 @@ const user = computed(() => usePage().props.auth?.user ?? null);
                 <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
                     <ThemeToggle />
                     <Link :href="route('market.index')" class="hover:text-[#E3B04B]">Marketplace</Link>
+                    <Link :href="route('about')" class="hover:text-[#E3B04B]">About</Link>
                     <Link v-if="user" :href="route('orders.index')" class="hover:text-[#E3B04B]">My orders</Link>
-                    <Link :href="route('seller.create')" class="hover:text-[#E3B04B]">Sell on Cinnamon Trust</Link>
+                    <Link v-if="isSeller" :href="route('seller.dashboard')" class="hover:text-[#E3B04B]">Seller dashboard</Link>
+                    <Link v-else :href="user ? route('seller.create') : route('start', 'seller')" class="hover:text-[#E3B04B]">Sell on Cinnamon Trust</Link>
                     <template v-if="user">
                         <Link :href="route('profile.edit')" class="hover:text-[#E3B04B]">{{ user.name }}</Link>
                         <Link :href="route('logout')" method="post" as="button" class="hover:text-[#E3B04B]">Log out</Link>
@@ -41,7 +45,8 @@ const user = computed(() => usePage().props.auth?.user ?? null);
             <slot />
         </main>
 
-        <footer class="bg-[#0B3B2C] py-6 text-center text-xs text-white/70">
+        <SiteFooter />
+        <footer v-if="false">
             Cinnamon Trust is a student prototype. Sellers and products shown are sample data.
         </footer>
     </div>

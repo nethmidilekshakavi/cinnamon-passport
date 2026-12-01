@@ -1,4 +1,5 @@
 <script setup>
+import { money } from '@/utils/money';
 import MarketLayout from '@/Layouts/MarketLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
@@ -37,7 +38,7 @@ const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric'
                     </div>
                     <p class="mt-2">{{ o.product_name }} <span class="text-sm text-[#14241B]/60">× {{ o.quantity }}</span></p>
                     <p class="mt-1 text-sm text-[#14241B]/60">
-                        {{ o.brand?.name }} · {{ fmt(o.placed_at) }} · Total ${{ o.total }}
+                        {{ o.brand?.name }} · {{ fmt(o.placed_at) }} · Total {{ money(o.total) }}
                     </p>
                 </Link>
             </div>

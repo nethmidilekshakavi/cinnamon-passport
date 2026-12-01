@@ -1,4 +1,6 @@
 <script setup>
+import { usePage as usePageForSeller } from '@inertiajs/vue3';
+const isSellerAccount = computed(() => !!usePageForSeller().props.isSeller);
 import { computed, ref } from 'vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import UserAvatar from '@/Components/UserAvatar.vue';
@@ -53,7 +55,7 @@ const remove = () => router.delete(route('profile.photo.destroy'), { preserveScr
             <div class="min-w-0 flex-1">
                 <p class="font-display truncate text-xl font-bold text-[#4B2106]">{{ user.name }}</p>
                 <span class="mt-1 inline-block rounded-full px-3 py-1 text-xs font-bold" :class="roleClass">
-                    {{ roleLabel }}
+                    {{ isSellerAccount ? 'Seller' : roleLabel }}
                 </span>
                 <p v-if="user.phone" class="mt-2 text-sm text-[#3A1B0B]/70">
                     {{ t('auth.phone') }}: <span class="font-semibold">{{ user.phone }}</span>

@@ -13,6 +13,7 @@ const links = [
     { label: 'Dashboard', href: () => route('seller.dashboard'), active: () => route().current('seller.dashboard') },
     { label: 'Products', href: () => route('seller.products.index'), active: () => route().current('seller.products.*') },
     { label: 'Orders', href: () => route('seller.orders.index'), active: () => route().current('seller.orders.*') },
+    { label: 'Brand profile', href: () => route('seller.brand.edit'), active: () => route().current('seller.brand.*') },
 ];
 </script>
 

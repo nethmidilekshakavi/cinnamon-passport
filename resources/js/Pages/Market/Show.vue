@@ -1,4 +1,5 @@
 <script setup>
+import { money } from '@/utils/money';
 import MarketLayout from '@/Layouts/MarketLayout.vue';
 import ProductCard from '@/Components/Market/ProductCard.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
@@ -63,7 +64,7 @@ const badge = {
 
                     <p class="mt-2 text-sm text-[#14241B]/70">
                         Sold by
-                        <Link :href="route('market.brand', product.brand.slug)" class="font-semibold text-[#14503A] underline">
+                        <img v-if="product.brand.logo_path" :src="'/storage/' + product.brand.logo_path" alt="" class="mr-1 inline-block h-6 w-6 rounded-full object-cover align-middle" /><Link :href="route('market.brand', product.brand.slug)" class="font-semibold text-[#14503A] underline">
                             {{ product.brand.name }}
                         </Link>
                         · {{ product.brand.district }}, {{ product.brand.country }}
@@ -91,8 +92,7 @@ const badge = {
                         </span>
                     </div>
 
-                    <p class="mt-5 text-3xl font-bold text-[#14503A]">${{ product.price }}
-                        <span class="text-sm font-normal text-[#14241B]/60">USD</span>
+                    <p class="mt-5 text-3xl font-bold text-[#14503A]">{{ money(product.price) }}
                     </p>
                     <p class="mt-1 text-sm" :class="product.stock > 0 ? 'text-[#14503A]' : 'text-red-700'">
                         {{ product.stock > 0 ? product.stock + ' in stock' : 'Out of stock' }}
