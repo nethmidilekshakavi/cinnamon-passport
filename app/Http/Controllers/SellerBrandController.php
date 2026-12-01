@@ -66,6 +66,10 @@ class SellerBrandController extends Controller
             $brand->forceFill(['status' => 'pending', 'decline_reason' => null])->save();
         }
 
+        if ($brand->status !== 'approved') {
+            return redirect()->route('seller.dashboard');
+        }
+
         return back();
     }
 

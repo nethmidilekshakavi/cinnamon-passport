@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\BrandApprovedMail;
 use App\Mail\BrandDeclinedMail;
+use App\Mail\BrandMessageMail;
 use App\Models\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,7 +42,7 @@ class BrandApprovalController extends Controller
 
     public function show(Brand $brand): Response
     {
-        $brand->load('user:id,name,email,phone,created_at')->loadCount('products');
+        $brand->load(['user:id,name,email,phone,created_at', 'messages'])->loadCount('products');
 
         return Inertia::render('Admin/Brands/Show', ['brand' => $brand]);
     }
@@ -62,6 +63,21 @@ class BrandApprovalController extends Controller
         $brand->forceFill(['status' => 'declined', 'decline_reason' => $data['reason'], 'reviewed_at' => now()])->save();
 
         $this->send($brand, new BrandDeclinedMail($brand));
+
+        return back();
+    }
+
+    public function message(Request $request, Brand $brand): RedirectResponse
+    {
+        $data = $request->validate(['body' => ['required', 'string', 'min:2', 'max:1000']]);
+
+        $brand->messages()->create([
+            'user_id' => $request->user()->id,
+            'from_admin' => true,
+            'body' => $data['body'],
+        ]);
+
+        $this->send($brand, new BrandMessageMail($brand, $data['body'], true));
 
         return back();
     }

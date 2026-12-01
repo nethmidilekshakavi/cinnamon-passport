@@ -70,7 +70,7 @@ class PayHereController extends Controller
             return redirect()->route('orders.show', $order);
         }
 
-        $merchantId = (string) config('services.payhere.merchant_id');
+       $merchantId = trim((string) config('services.payhere.merchant_id'));
         [$currency, $amount] = $this->payAmount($order);
         $names = preg_split('/\s+/', trim($order->shipping_name), 2);
 
@@ -186,10 +186,12 @@ class PayHereController extends Controller
         return ['USD', number_format((float) $order->total, 2, '.', '')];
     }
 
-    private function checkoutHash(string $merchantId, string $orderId, string $amount, string $currency): string
-    {
-        return strtoupper(md5(
-            $merchantId.$orderId.$amount.$currency.strtoupper(md5((string) config('services.payhere.secret')))
-        ));
-    }
+   private function checkoutHash(string $merchantId, string $orderId, string $amount, string $currency): string
+   {
+       $secret = trim((string) config('services.payhere.secret'));
+
+       return strtoupper(md5(
+           $merchantId . $orderId . $amount . $currency . strtoupper(md5($secret))
+       ));
+   }
 }
